@@ -4,6 +4,10 @@ import lombok.Data;
 
 @Data
 public class InventoryRequest {
-    private String productName;
-    private Integer quantity;
+
+    private String name;
+
+    private Double price;
+
+    private Integer stock;
 }

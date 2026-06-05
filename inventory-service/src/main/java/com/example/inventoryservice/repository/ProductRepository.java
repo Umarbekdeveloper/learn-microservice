@@ -1,0 +1,12 @@
+package com.example.inventoryservice.repository;
+
+import com.example.inventoryservice.entity.Product;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.UUID;
+
+@Repository
+public interface ProductRepository extends JpaRepository<Product, UUID> {
+    // Bu yerga hech qanday kod yozish shart emas!
+    // JpaRepository o'zi bizga save(), findAll(), findById() kabi hamma tayyor metodlarni beradi.
+}

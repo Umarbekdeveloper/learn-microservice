@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory")
@@ -26,18 +27,17 @@ public class InventoryController {
     }
 
     @GetMapping("/check")
-    public boolean check(
-            @RequestParam String productName,
-            @RequestParam Integer quantity
-    ) {
-        return inventoryService.isInStock(productName, quantity);
+    public boolean checkStock(@RequestParam UUID productId, @RequestParam Integer quantity) {
+        System.out.println("Inventory-service: Mahsulot tekshirilmoqda. ID: " + productId + ", Miqdori: " + quantity);
+
+        return quantity <= 100; // Agar so'ralgan miqdor 100 tadan kam bo'lsa yetarli deb hisoblaydi
     }
 
     @PostMapping("/decrease")
     public void decrease(
-            @RequestParam String productName,
+            @RequestParam UUID productId,
             @RequestParam Integer quantity
     ) {
-        inventoryService.decreaseStock(productName, quantity);
+        inventoryService.decreaseStock(productId, quantity);
     }
 }
