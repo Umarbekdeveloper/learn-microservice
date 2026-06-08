@@ -8,7 +8,8 @@ import java.util.UUID;
 
 @FeignClient(
         name = "inventory-service",
-        url = "http://inventory-service:8083",
+        // dynamic URL: Agar muhitda o'zgaruvchi bo'lsa uni oladi, bo'lmasa localhost:8083 ga ulanadi
+        url = "${INVENTORY_SERVICE_URL:http://localhost:8083}",
         path = "/api/inventory",
         configuration = FeignClientConfig.class
 )

@@ -1,50 +1,39 @@
 package com.example.orderservice.security.config;
 
-import org.springframework.amqp.core.*;
+import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import org.springframework.amqp.core.Queue;
 
 @Configuration
 public class RabbitConfig {
 
+    // Bu o'zgaruvchilar OrderService ichida ishlatiladi
     public static final String EXCHANGE = "order.exchange";
-
-    public static final String CHECK_QUEUE = "inventory.check.queue";
-
-    public static final String RESULT_QUEUE = "inventory.result.queue";
-
     public static final String CHECK_ROUTING_KEY = "inventory.check";
-
-    public static final String RESULT_ROUTING_KEY = "inventory.result";
 
     @Bean
     public TopicExchange exchange() {
         return new TopicExchange(EXCHANGE);
     }
 
+    // Java ob'ektlarini (DTO) RabbitMQ ga JSON qilib yuborish uchun shart!
     @Bean
-    public Queue checkQueue() {
-        return new Queue(CHECK_QUEUE);
+    public MessageConverter jsonMessageConverter() {
+        return new Jackson2JsonMessageConverter();
+    }
+
+    // RabbitConfig.java ichiga mana bu Beanni qo'shib qo'ying:
+    @Bean
+    public Queue orderCreatedQueue() {
+        return new Queue("order.created.queue", true, false, false);
     }
 
     @Bean
-    public Queue resultQueue() {
-        return new Queue(RESULT_QUEUE);
-    }
-
-    @Bean
-    public Binding checkBinding() {
-        return BindingBuilder
-                .bind(checkQueue())
-                .to(exchange())
-                .with(CHECK_ROUTING_KEY);
-    }
-
-    @Bean
-    public Binding resultBinding() {
-        return BindingBuilder
-                .bind(resultQueue())
-                .to(exchange())
-                .with(RESULT_ROUTING_KEY);
+    public Queue paymentSuccessQueue() {
+        return new Queue("payment.success.queue", true);
     }
 }

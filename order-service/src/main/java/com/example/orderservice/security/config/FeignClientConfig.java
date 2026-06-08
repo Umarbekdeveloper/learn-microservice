@@ -1,7 +1,6 @@
 package com.example.orderservice.security.config;
 
 import feign.RequestInterceptor;
-import feign.RequestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -13,18 +12,17 @@ public class FeignClientConfig {
 
     @Bean
     public RequestInterceptor requestInterceptor() {
-        return new RequestInterceptor() {
-            @Override
-            public void apply(RequestTemplate template) {
-                ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-                if (attributes != null) {
-                    HttpServletRequest request = attributes.getRequest();
-                    String authHeader = request.getHeader("Authorization");
+        return requestTemplate -> {
+            // Swagger'dan order-service'ga kelgan joriy so'rovni tutamiz
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
 
-                    // Order-service ga kelgan JWT tokenni olib, xuddi shunday Inventory-service ga yuboriladi
-                    if (authHeader != null) {
-                        template.header("Authorization", authHeader);
-                    }
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
+                String authorizationHeader = request.getHeader("Authorization");
+
+                // Agar token bo'lsa, uni Feign orqali inventory-service'ga ketayotgan so'rovga ham yopishtiramiz
+                if (authorizationHeader != null) {
+                    requestTemplate.header("Authorization", authorizationHeader);
                 }
             }
         };

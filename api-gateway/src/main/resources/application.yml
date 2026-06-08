@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8080 # Tuzatildi (server.port ko'rinishida bo'lishi shart)
 
 spring:
   application:
@@ -18,12 +18,14 @@ spring:
       routes:
         # --- INVENTORY ---
         - id: inventory-service-api
-          uri: http://inventory-service:8083
+          uri: ${INVENTORY_SERVICE_URI:http://localhost:8083}
           predicates:
             - Path=/api/inventory/**
+          filters:
+            - TokenRelay= # Inventory'ga ham token yetib borishi uchun qo'shildi
 
         - id: inventory-service-docs
-          uri: http://inventory-service:8083
+          uri: ${INVENTORY_SERVICE_URI:http://localhost:8083}
           predicates:
             - Path=/v3/api-docs/inventory
           filters:
@@ -31,12 +33,12 @@ spring:
 
         # --- AUTH ---
         - id: auth-service-api
-          uri: http://auth-service:8081
+          uri: ${AUTH_SERVICE_URI:http://localhost:8081}
           predicates:
             - Path=/api/auth/**
 
         - id: auth-service-docs
-          uri: http://auth-service:8081
+          uri: ${AUTH_SERVICE_URI:http://localhost:8081}
           predicates:
             - Path=/v3/api-docs/auth
           filters:
@@ -44,19 +46,41 @@ spring:
 
         # --- ORDER ---
         - id: order-service-api
-          uri: http://order-service:8082
+          uri: ${ORDER_SERVICE_URI:http://localhost:8082}
           predicates:
             - Path=/api/orders/**
+          filters:
+            - TokenRelay= # <<< ENG MUHIM JOI! Tokenni order-service ga o'tkazib beradi
 
         - id: order-service-docs
-          uri: http://order-service:8082
+          uri: ${ORDER_SERVICE_URI:http://localhost:8082}
           predicates:
             - Path=/v3/api-docs/order
           filters:
             - SetPath=/v3/api-docs
 
+        # --- PAYMENT ---
+        - id: payment-service-api
+          uri: ${PAYMENT_SERVICE_URI:http://localhost:8084}
+          predicates:
+            - Path=/api/payment/**
+          filters:
+            - TokenRelay= # <<< ENG MUHIM JOI! Tokenni order-service ga o'tkazib beradi
+
+        - id: payment-service-docs
+          uri: ${PAYMENT_SERVICE_URI:http://localhost:8084}
+          predicates:
+            - Path=/v3/api-docs/payment
+          filters:
+            - SetPath=/v3/api-docs
+
+# ... tepadagi server va spring/gateway qismlari o'zgarishsiz qoladi ...
+
 springdoc:
   swagger-ui:
+    path: /swagger-ui/index.html
+    disable-swagger-default-url: true # Menyuni xavfsiz qilish uchun
+    urls-primary-name: "🔑 Auth Service"
     urls:
       - name: "🔑 Auth Service"
         url: /v3/api-docs/auth
@@ -64,3 +88,8 @@ springdoc:
         url: /v3/api-docs/order
       - name: "📦 Inventory Service"
         url: /v3/api-docs/inventory
+      - name: "📦 Payment Service"
+        url: /v3/api-docs/payment
+  gateway:
+    discovered-microservices-annotations-scanner:
+      enabled: true

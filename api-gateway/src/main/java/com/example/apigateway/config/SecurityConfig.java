@@ -1,4 +1,4 @@
-package com.example.apigateway.config; // o'zingizning package nomingizni yozing
+package com.example.apigateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

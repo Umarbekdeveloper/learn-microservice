@@ -2,6 +2,7 @@ package com.example.orderservice.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Data
@@ -13,5 +14,5 @@ public class CreateOrderRequest {
 
     private Integer quantity;
 
-    private Double price;
+    private BigDecimal price;
 }
